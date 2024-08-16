@@ -2,15 +2,16 @@
 import Map from "@geoscene/core/Map"
 import MapView from "@geoscene/core/views/MapView";
 import { onMounted, ref } from "vue";
-import { Document, Close } from "@vicons/ionicons5";
-import { NFloatButton, NIcon, NButton } from "naive-ui";
+import { Document, Close, EllipsisHorizontal } from "@vicons/ionicons5";
+import { NFloatButton, NIcon, NButton, NDropdown, NSelect, NList, NListItem, NTabs, NTabPane, NInput,  NDivider } from "naive-ui";
 
 const map = new Map({
   basemap: "tianditu-vector", // 底图图层服务
 });
 
 onMounted(() => {
-  const view = new MapView({
+  let view;
+  view = new MapView({
     map: map,
     center: [117.199518, 39.125969], // 经度，纬度
     zoom: 15,
@@ -41,6 +42,94 @@ const closeProjectWindow = () => {
   showProjectWindow.value = false;
 }
 
+const activeTab = ref("existing");
+const selectedCity = ref(null);
+const newLineName = ref("");
+const selectedLine = ref(null);
+const startStation = ref(null);
+const endStation = ref(null);
+
+const cityOptions = [
+  { label: '广州', value: 'guangzhou' },
+  { label: '深圳', value: 'shenzhen' },
+  { label: '珠海', value: 'zhuhai' },
+  { label: '佛山', value: 'foshan' },
+  { label: '东莞', value: 'dongguan' },
+  // 其他城市选项...
+];
+
+const existingLines = ref([
+  { name: '1号线', id: 1 },
+  { name: '2号线', id: 2 },
+  // 其他已有线路...
+]);
+
+const userLines = ref([
+  { name: '用户线路A', id: 'A' },
+  { name: '用户线路B', id: 'B' },
+  // 其他用户线路...
+]);
+
+const stations = ref([
+  { label: '站点1', value: 'station1' },
+  { label: '站点2', value: 'station2' },
+  // 其他站点选项...
+]);
+
+const createNewLine = () => {
+  // 新建用户线路的逻辑
+};
+
+const selectLine = (line) => {
+  selectedLine.value = line;
+};
+
+const handleDropdownSelect = (key) => {
+  if (key === 'delete') {
+    // 删除线路的逻辑
+  } else if (key === 'clear') {
+    // 清空修改的逻辑
+  }
+};
+
+const extendFromStart = () => {
+  // 从首站延伸的逻辑
+};
+
+const extendFromEnd = () => {
+  // 从末站延伸的逻辑
+};
+
+const insertStation = () => {
+  // 在两站间插入站点的逻辑
+};
+
+const currentProject = ref(null);
+const newProjectName = ref("");
+const projectList = ref([
+  { name: '项目A', id: 'A' },
+  { name: '项目B', id: 'B' },
+  { name: '项目C', id: 'C' },
+]);
+
+const selectProject = (project) => {
+  currentProject.value = project.name;
+};
+
+const deleteProject = (project) => {
+  projectList.value = projectList.value.filter(p => p.id !== project.id);
+  if (currentProject.value === project.name) {
+    currentProject.value = null;
+  }
+};
+
+const createProject = () => {
+  if (newProjectName.value) {
+    projectList.value.push({ name: newProjectName.value, id: new Date().getTime().toString() });
+    newProjectName.value = "";
+  }
+};
+
 </script>
 
 <template>
@@ -51,7 +140,7 @@ const closeProjectWindow = () => {
       <Document  />
     </n-icon>
     <template #description>
-      ↓分析窗口
+      ↓线路编辑
     </template>
   </n-float-button>
 
@@ -60,7 +149,7 @@ const closeProjectWindow = () => {
       <Document  />
     </n-icon>
     <template #description>
-      ↓项目窗口
+      ↓项目管理
     </template>
   </n-float-button>
 
@@ -70,10 +159,74 @@ const closeProjectWindow = () => {
         <Close />
       </n-icon>
     </n-button>
-    <h3>分析工具</h3>
+    <h3>轨道线路编辑工具</h3>
+
     <div class="window-content">
-      <p>在此处添加分析工具的描述或内容。</p>
-      <n-button type="primary">执行分析</n-button>
+      <!-- 线路选择区域 -->
+      <n-tabs type="line" v-model:value="activeTab">
+        <n-tab-pane name="existing" tab="已有线路">
+          <n-select v-model:value="selectedCity" :options="cityOptions" placeholder="选择城市" style="margin-bottom: 16px;" />
+          <n-list>
+            <n-list-item v-for="line in existingLines" :key="line.name">
+              <div class="list-item-content">
+                <span>{{ line.name }}</span>
+                <n-button size="small" @click="selectLine(line)">选择</n-button>
+              </div>
+              <template #suffix>
+                <n-dropdown trigger="click" @select="handleDropdownSelect">
+                  <n-button size="small" circle>
+                    <template #icon>
+                      <EllipsisHorizontal />
+                    </template>
+                  </n-button>
+                </n-dropdown>
+              </template>
+            </n-list-item>
+          </n-list>
+        </n-tab-pane>
+
+        <n-tab-pane name="user" tab="用户线路">
+          <n-input class="in-window-n-input" v-model:value="newLineName" placeholder="输入新线路名称" />
+          <n-button type="primary" @click="createNewLine">新建线路</n-button>
+          <n-list style="margin-top: 16px;">
+            <n-list-item v-for="line in userLines" :key="line.name">
+              <div class="list-item-content">
+                <span>{{ line.name }}</span>
+                <n-button size="small" @click="selectLine(line)">选择</n-button>
+                <n-dropdown trigger="click" @select="handleDropdownSelect">
+                  <n-button size="small" type="default">更多</n-button>
+                </n-dropdown>
+              </div>
+            </n-list-item>
+          </n-list>
+        </n-tab-pane>
+      </n-tabs>
+
+      <n-divider style="margin: 10px;" />
+
+      <!-- 编辑操作区域 -->
+      <div v-if="selectedLine" class="editor-section">
+        <h4>线路编辑</h4>
+        <n-list>
+          <n-list-item v-for="station in stations" :key="station.label">
+            <div class="list-item-content">
+              <span>{{ station.label }}</span>
+<!--              <n-button size="small" @click="selectLine(line)">删除</n-button>-->
+              <n-dropdown trigger="click" @select="handleDropdownSelect">
+                <n-button size="small" type="default">删除</n-button>
+              </n-dropdown>
+            </div>
+          </n-list-item>
+        </n-list>
+        <n-button type="primary" @click="extendFromStart">从首站延伸</n-button>
+        <n-button type="primary" @click="extendFromEnd">从末站延伸</n-button>
+        <n-select v-model:value="startStation" :options="stations" label="选择起始站" style="margin-top: 16px;" />
+        <n-select v-model:value="endStation" :options="stations" label="选择终点站" style="margin-top: 8px;" />
+        <n-button type="primary" @click="insertStation">在两站间插入站点</n-button>
+      </div>
+      <div v-else class="editor-section">
+        <p>请选择线路进行编辑</p>
+      </div>
     </div>
   </div>
 
@@ -83,7 +236,33 @@ const closeProjectWindow = () => {
         <Close />
       </n-icon>
     </n-button>
-    <h3>项目窗口</h3>
+    <h3>项目管理窗口</h3>
+
+    <div class="window-content">
+      <!-- 当前项目名称显示 -->
+      <div v-if="currentProject" class="current-project">
+        <n-tag type="info">当前项目: {{ currentProject }}</n-tag>
+      </div>
+
+      <!-- 项目列表 -->
+      <n-list>
+        <n-list-item v-for="project in projectList" :key="project.name">
+          <div class="list-item-content">
+            <span>{{ project.name }}</span>
+            <div class="list-item-actions">
+              <n-button size="small" @click="selectProject(project)">选择</n-button>
+              <n-button size="small" type="error" @click="deleteProject(project)">删除</n-button>
+            </div>
+          </div>
+        </n-list-item>
+      </n-list>
+
+      <!-- 新建项目 -->
+      <div class="new-project">
+        <n-input v-model:value="newProjectName" placeholder="输入新项目名称" style="margin-right: 8px;" />
+        <n-button type="primary" @click="createProject">新建项目</n-button>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -126,7 +305,8 @@ const closeProjectWindow = () => {
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: space-between; /* 在内容之间保持空间 */
+  //justify-content: space-between; /* 在内容之间保持空间 */
+  padding: 0 10px;
 }
 
 h3 {
@@ -134,6 +314,9 @@ h3 {
   font-size: 18px;
 }
 
+h4{
+  margin: 0;
+}
 
 .action-window-enter-active,
 .action-window-leave-active {
@@ -155,5 +338,43 @@ h3 {
   top: 10px;
   right: 10px;
   cursor: pointer;
+}
+
+.list-item-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.editor-section {
+  display: flex;
+  flex-direction: column;
+  margin-top: 16px;
+  gap: 10px;
+}
+
+.current-project {
+  margin-bottom: 20px;
+}
+
+.list-item-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.list-item-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.new-project {
+  display: flex;
+  align-items: center;
+}
+
+.in-window-n-input{
+  width: 60%;
+  margin-right: 15px;
 }
 </style>
