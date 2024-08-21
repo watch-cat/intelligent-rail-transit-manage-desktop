@@ -45,7 +45,7 @@ const closeModal = () => {
 <template>
   <header>
     <div>
-      <h2>大湾区智慧轨道交通系统</h2>
+      <h2>广州佛山智慧轨道交通系统</h2>
     </div>
 
     <n-tabs class="main-tab" type="bar" size="large" animated @update:value="handleTabChange">
@@ -58,7 +58,7 @@ const closeModal = () => {
     </n-tabs>
 
     <div class="top-right-bar">
-      <n-select class="city-select" v-model:value="selectedCity" :options="cityOptions"/>
+<!--      <n-select class="city-select" v-model:value="selectedCity" :options="cityOptions"/>-->
       <n-button strong secondary circle @click="handleAccountFunction('settings')">
         <template #icon>
           <n-icon>

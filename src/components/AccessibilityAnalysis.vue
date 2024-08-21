@@ -8,9 +8,10 @@ import { NFloatButton, NIcon, NButton, NSelect, NList, NListItem, NCascader } fr
 const map = new Map({
   basemap: "tianditu-vector", // 底图图层服务
 });
+var view;
 
 onMounted(() => {
-  const view = new MapView({
+  view = new MapView({
     map: map,
     center: [117.199518, 39.125969], // 经度，纬度
     zoom: 15,
@@ -101,6 +102,7 @@ const deselectAllLines = () => {
 
 const executeAccessibilityAnalysis = () => {
   // 执行可达性等级分析的逻辑
+  console.log(view.center)
 };
 
 const executeStationAccessibilityAnalysis = () => {
