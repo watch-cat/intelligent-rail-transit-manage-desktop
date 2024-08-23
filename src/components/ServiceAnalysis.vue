@@ -45,7 +45,7 @@ const closeProjectWindow = () => {
 const selectedLines = ref([]);
 const bufferRange = ref(200);
 // const customBufferRange = ref(false);
-const bufferMode = ref("linear");
+const renderMode = ref("linear");
 // const showRoadNetwork = ref(true);
 const coverPopulationStatistics = ref(true);
 const showPopulationGrid = ref(false);
@@ -65,9 +65,12 @@ const bufferRangeOptions = [
   { label: '1000米', value: 1000 },
 ];
 
-const bufferModeOptions = [
-  { label: '线性', value: 'linear' },
-  { label: '基于路网', value: 'road-network' },
+const renderModeOptions = [
+  { label: '单一符号', value: 'simple-marker' },
+  { label: '基于覆盖人口渐变', value: 'people-gradual' },
+  { label: '基于覆盖POI渐变', value: 'poi-gradual' },
+  { label: '基于覆盖人口分级', value: 'people-classify' },
+  { label: '基于覆盖POI分级', value: 'poi-classify' },
 ];
 
 const toggleLineSelection = (line) => {
@@ -153,8 +156,8 @@ const executeAnalysis = () => {
 
       <!-- 缓冲区模式选择 -->
       <div class="option-item">
-        缓冲区模式：
-        <n-select class="option-select" v-model:value="bufferMode" :options="bufferModeOptions" label="缓冲区模式" />
+        渲染模式：
+        <n-select class="option-select" v-model:value="renderMode" :options="renderModeOptions" label="渲染模式" />
       </div>
 
       <!-- 显示路网 -->
