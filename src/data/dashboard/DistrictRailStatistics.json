@@ -1,0 +1,98 @@
+[
+  {
+    "OBJECTID": 1,
+    "Name": "禅城区",
+    "Rail_Length_KILOMETERS": 33.6562242,
+    "Line_Count": 3
+  },
+  {
+    "OBJECTID": 2,
+    "Name": "南海区",
+    "Rail_Length_KILOMETERS": 26.85686042,
+    "Line_Count": 6
+  },
+  {
+    "OBJECTID": 3,
+    "Name": "顺德区",
+    "Rail_Length_KILOMETERS": 62.68677653,
+    "Line_Count": 4
+  },
+  {
+    "OBJECTID": 4,
+    "Name": "三水区",
+    "Rail_Length_KILOMETERS": 0,
+    "Line_Count": 0
+  },
+  {
+    "OBJECTID": 5,
+    "Name": "高明区",
+    "Rail_Length_KILOMETERS": 0,
+    "Line_Count": 0
+  },
+  {
+    "OBJECTID": 6,
+    "Name": "荔湾区",
+    "Rail_Length_KILOMETERS": 50.83194021,
+    "Line_Count": 7
+  },
+  {
+    "OBJECTID": 7,
+    "Name": "越秀区",
+    "Rail_Length_KILOMETERS": 46.00334008,
+    "Line_Count": 9
+  },
+  {
+    "OBJECTID": 8,
+    "Name": "海珠区",
+    "Rail_Length_KILOMETERS": 83.09049944,
+    "Line_Count": 10
+  },
+  {
+    "OBJECTID": 9,
+    "Name": "天河区",
+    "Rail_Length_KILOMETERS": 84.1308124,
+    "Line_Count": 11
+  },
+  {
+    "OBJECTID": 10,
+    "Name": "白云区",
+    "Rail_Length_KILOMETERS": 102.5083689,
+    "Line_Count": 8
+  },
+  {
+    "OBJECTID": 11,
+    "Name": "黄埔区",
+    "Rail_Length_KILOMETERS": 69.49717413,
+    "Line_Count": 5
+  },
+  {
+    "OBJECTID": 12,
+    "Name": "番禺区",
+    "Rail_Length_KILOMETERS": 115.162669,
+    "Line_Count": 9
+  },
+  {
+    "OBJECTID": 13,
+    "Name": "花都区",
+    "Rail_Length_KILOMETERS": 18.39993997,
+    "Line_Count": 2
+  },
+  {
+    "OBJECTID": 14,
+    "Name": "南沙区",
+    "Rail_Length_KILOMETERS": 57.19563264,
+    "Line_Count": 2
+  },
+  {
+    "OBJECTID": 15,
+    "Name": "从化区",
+    "Rail_Length_KILOMETERS": 21.68472893,
+    "Line_Count": 1
+  },
+  {
+    "OBJECTID": 16,
+    "Name": "增城区",
+    "Rail_Length_KILOMETERS": 33.85591483,
+    "Line_Count": 2
+  }
+]

@@ -123,6 +123,7 @@ const closeNaviWindow = () => {
 <!--    </template>-->
 <!--  </n-float-button>-->
 
+
   <div v-if="showNaviWindow" class="action-window navi-window">
     <n-button ghost circle type="error" size="small" @click="closeNaviWindow" class="close-button">
       <n-icon>
@@ -131,77 +132,53 @@ const closeNaviWindow = () => {
     </n-button>
     <h3>轨道导航工具</h3>
 
-    <n-tabs v-model:value="activeTab">
-      <n-tab-pane name="station-navi" tab="站点导航">
-        <div class="station-navi">
-          <!-- 起点选择 -->
-          <div class="navi-section">
-            <n-radio-group v-model:value="startMode" name="startMode">
-              <n-radio value="cascader">下拉选择</n-radio>
-              <n-radio value="autocomplete">文本输入</n-radio>
-            </n-radio-group>
+    <div class="window-content">
+      <div class="station-navi">
+        <!-- 起点选择 -->
+        <div class="navi-section">
+          <n-radio-group v-model:value="startMode" name="startMode">
+            <n-radio value="cascader">下拉选择</n-radio>
+            <n-radio value="autocomplete">文本输入</n-radio>
+          </n-radio-group>
 
-            <div v-if="startMode === 'cascader'">
-              <n-cascader v-model:value="startPoint" :options="stationOptions" placeholder="选择起点" />
-            </div>
-            <div v-else>
-              <n-auto-complete v-model:value="startPoint" :options="stationNames" placeholder="输入起点" />
-            </div>
+          <div v-if="startMode === 'cascader'">
+            <n-cascader v-model:value="startPoint" :options="stationOptions" placeholder="选择起点" />
           </div>
-
-          <!-- 终点选择 -->
-          <div class="navi-section">
-            <n-radio-group v-model:value="endMode" name="endMode">
-              <n-radio value="cascader">下拉选择</n-radio>
-              <n-radio value="autocomplete">文本输入</n-radio>
-            </n-radio-group>
-
-            <div v-if="endMode === 'cascader'">
-              <n-cascader v-model:value="endPoint" :options="stationOptions" placeholder="选择终点" />
-            </div>
-            <div v-else>
-              <n-auto-complete v-model:value="endPoint" :options="stationNames" placeholder="输入终点" />
-            </div>
-          </div>
-
-          <!-- 路线规划按钮 -->
-          <n-button type="primary" @click="planRoute">路线规划</n-button>
-
-          <!-- 路线信息显示 -->
-          <div class="route-info">
-            <n-timeline v-if="routePlanned">
-              <n-timeline-item v-for="(point, index) in routeTimeline" :key="index">
-                {{ point }}
-              </n-timeline-item>
-            </n-timeline>
-            <p v-else>尚未规划路线</p>
+          <div v-else>
+            <n-auto-complete v-model:value="startPoint" :options="stationNames" placeholder="输入起点" />
           </div>
         </div>
-      </n-tab-pane>
 
-      <n-tab-pane name="poi-navi" tab="POI导航">
-        <div class="poi-navi">
-          <!-- 起点输入 -->
-          <n-auto-complete v-model:value="poiStartPoint" :options="poiNames" placeholder="输入起点" style="margin-bottom: 16px;" />
+        <!-- 终点选择 -->
+        <div class="navi-section">
+          <n-radio-group v-model:value="endMode" name="endMode">
+            <n-radio value="cascader">下拉选择</n-radio>
+            <n-radio value="autocomplete">文本输入</n-radio>
+          </n-radio-group>
 
-          <!-- 终点输入 -->
-          <n-auto-complete v-model:value="poiEndPoint" :options="poiNames" placeholder="输入终点" style="margin-bottom: 16px;" />
-
-          <!-- 路线规划按钮 -->
-          <n-button type="primary" @click="planPoiRoute">路线规划</n-button>
-
-          <!-- 路线信息显示 -->
-          <div class="route-info">
-            <n-timeline v-if="poiRoutePlanned">
-              <n-timeline-item v-for="(point, index) in poiRouteTimeline" :key="index">
-                {{ point }}
-              </n-timeline-item>
-            </n-timeline>
-            <p v-else>尚未规划路线</p>
+          <div v-if="endMode === 'cascader'">
+            <n-cascader v-model:value="endPoint" :options="stationOptions" placeholder="选择终点" />
+          </div>
+          <div v-else>
+            <n-auto-complete v-model:value="endPoint" :options="stationNames" placeholder="输入终点" />
           </div>
         </div>
-      </n-tab-pane>
-    </n-tabs>
+
+        <!-- 路线规划按钮 -->
+        <n-button type="primary" @click="planRoute">路线规划</n-button>
+
+        <!-- 路线信息显示 -->
+        <div class="route-info">
+          <n-timeline v-if="routePlanned">
+            <n-timeline-item v-for="(point, index) in routeTimeline" :key="index">
+              {{ point }}
+            </n-timeline-item>
+          </n-timeline>
+          <p v-else>尚未规划路线</p>
+        </div>
+      </div>
+    </div>
+
   </div>
 
 <!--  <div v-if="showProjectWindow" class="action-window project-window">-->
@@ -282,6 +259,10 @@ h3 {
   top: 10px;
   right: 10px;
   cursor: pointer;
+}
+
+.station-navi{
+  margin-top: 10px;
 }
 
 .navi-section {

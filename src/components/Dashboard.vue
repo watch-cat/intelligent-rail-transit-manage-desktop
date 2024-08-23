@@ -3,6 +3,7 @@ import Map from "@geoscene/core/Map";
 import MapView from "@geoscene/core/views/MapView";
 import { onMounted } from "vue";
 import * as echarts from "echarts";
+import DistrictRailStatistics from "@/data/dashboard/DistrictRailStatistics.json"; // 导入JSON数据
 
 // Initialize the map
 const map = new Map({
@@ -27,38 +28,42 @@ onMounted(() => {
   const chart3 = echarts.init(document.getElementById("chart3"));
   const chart4 = echarts.init(document.getElementById("chart4"));
 
-  // Set up the charts (sample options provided)
+  // Extract data from the JSON for charts
+  const districtNames = DistrictRailStatistics.map(d => d.Name);
+  const railLengths = DistrictRailStatistics.map(d => parseFloat(d.Rail_Length_KILOMETERS.toFixed(2)));
+  const lineCounts = DistrictRailStatistics.map(d => d.Line_Count);
+
+  // Set up the charts with data from JSON
   chart1.setOption({
-    title: { text: "广州佛山各区地铁线路数量柱状图" },
+    title: { text: "各行政区轨道交通线路数量" },
     tooltip: {
       trigger: 'axis',
-      formatter: '{b0}: {c0}'
+      formatter: '{b0}: {c0} 条线'
     },
-    xAxis: { type: "category", data: ["区1", "区2", "区3"] },
+    xAxis: { type: "category", data: districtNames },
     yAxis: { type: "value" },
-    series: [{ type: "bar", data: [5, 20, 36] }],
+    series: [{ type: "bar", data: lineCounts }],
   });
 
   chart2.setOption({
-    title: { text: "广州佛山各区地铁里程饼状图" },
+    title: { text: "各行政区轨道交通里程" },
     tooltip: {
       trigger: 'item',
-      formatter: '{b}: {c} ({d}%)'
+      formatter: '{b}: {c} km ({d}%)'
     },
     series: [
       {
         type: "pie",
-        data: [
-          { value: 40, name: "区1" },
-          { value: 30, name: "区2" },
-          { value: 20, name: "区3" },
-        ],
+        data: districtNames.map((name, index) => ({
+          value: railLengths[index],
+          name: name,
+        })),
       },
     ],
   });
 
   chart3.setOption({
-    title: { text: "广州地铁近15天客流量折线图" },
+    title: { text: "近15日客流量" },
     tooltip: {
       trigger: 'axis',
       formatter: '{b0}: {c0}'
@@ -69,7 +74,7 @@ onMounted(() => {
   });
 
   chart4.setOption({
-    title: { text: "广州地铁近7年日均客流量柱状图" },
+    title: { text: "近7年日均客流量" },
     tooltip: {
       trigger: 'axis',
       formatter: '{b0}: {c0}'
@@ -79,6 +84,7 @@ onMounted(() => {
     series: [{ type: "bar", data: [500, 700, 900] }],
   });
 });
+
 </script>
 
 <template>
@@ -99,9 +105,9 @@ onMounted(() => {
 
 .chart {
   position: absolute;
-  width: 450px; /* 调整窗口宽度 */
-  height: 40%; /* 调整窗口高度 */
-  padding: 10px; /* 内边距 */
+  width: 400px;
+  height: 39vh;
+  padding: 10px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
   background: white;
   border-radius: 8px;
@@ -124,11 +130,11 @@ onMounted(() => {
 
 .top-right-chart {
   top: 80px;
-  right: 60px;
+  right: 20px;
 }
 
 .bottom-right-chart {
   bottom: 30px;
-  right: 60px;
+  right: 20px;
 }
 </style>

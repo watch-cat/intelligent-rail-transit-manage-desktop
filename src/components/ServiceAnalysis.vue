@@ -12,10 +12,10 @@ const map = new Map({
 onMounted(() => {
   const view = new MapView({
     map: map,
-    center: [117.199518, 39.125969], // 经度，纬度
-    zoom: 15,
+    center: [113.260181, 23.131425], // 经度，纬度
+    zoom: 13,
     constraints: {
-      minZoom: 7,
+      minZoom: 8,
       maxZoom: 18
     },
     container: "main-map"
@@ -41,25 +41,16 @@ const closeProjectWindow = () => {
   showProjectWindow.value = false;
 }
 
-const selectedCity = ref(null);
+// const selectedCity = ref(null);
 const selectedLines = ref([]);
 const bufferRange = ref(200);
-const customBufferRange = ref(false);
+// const customBufferRange = ref(false);
 const bufferMode = ref("linear");
-const showRoadNetwork = ref(true);
+// const showRoadNetwork = ref(true);
 const coverPopulationStatistics = ref(true);
 const showPopulationGrid = ref(false);
 const coverPOIStatistics = ref(true);
 const showPOIFeatures = ref(false);
-
-const cityOptions = [
-  { label: '广州', value: 'guangzhou' },
-  { label: '深圳', value: 'shenzhen' },
-  { label: '珠海', value: 'zhuhai' },
-  { label: '佛山', value: 'foshan' },
-  { label: '东莞', value: 'dongguan' },
-  // 其他城市选项...
-];
 
 const lineOptions = ref([
   { name: '1号线', id: 1 },
@@ -132,8 +123,9 @@ const executeAnalysis = () => {
 
     <div class="window-content">
       <!-- 城市选择 -->
-      <n-select v-model:value="selectedCity" :options="cityOptions" label="选择城市" style="margin-bottom: 16px;" />
+<!--      <n-select v-model:value="selectedCity" :options="cityOptions" label="选择城市" style="margin-bottom: 16px;" />-->
 
+      <h4>请选择要分析的线路：</h4>
       <!-- 线路选择 -->
       <div class="line-selection">
         <div class="line-selection-actions">
@@ -153,31 +145,34 @@ const executeAnalysis = () => {
       </div>
 
       <!-- 缓冲区范围和自定义数值 -->
-      <div class="buffer-range">
-        <n-select v-model:value="bufferRange" :options="bufferRangeOptions" label="缓冲区范围" style="margin-right: 16px;" />
-        <n-checkbox v-model:checked="customBufferRange">自定义数值</n-checkbox>
+      <div class="option-item">
+        缓冲区范围：
+        <n-select class="option-select" v-model:value="bufferRange" :options="bufferRangeOptions" label="缓冲区范围"/>
+<!--        <n-checkbox v-model:checked="customBufferRange">自定义数值</n-checkbox>-->
       </div>
 
       <!-- 缓冲区模式选择 -->
-      <n-select v-model:value="bufferMode" :options="bufferModeOptions" label="缓冲区模式" style="margin-bottom: 16px;" />
-
-      <!-- 显示路网 -->
-      <n-checkbox v-model:checked="showRoadNetwork">显示路网</n-checkbox>
-
-      <!-- 覆盖人口统计和显示人口栅格 -->
-      <div class="population-options">
-        <n-checkbox v-model:checked="coverPopulationStatistics">覆盖人口统计</n-checkbox>
-        <n-checkbox v-model:checked="showPopulationGrid">显示人口栅格</n-checkbox>
+      <div class="option-item">
+        缓冲区模式：
+        <n-select class="option-select" v-model:value="bufferMode" :options="bufferModeOptions" label="缓冲区模式" />
       </div>
 
-      <!-- 覆盖POI统计和显示POI要素 -->
-      <div class="poi-options">
+      <!-- 显示路网 -->
+<!--      <n-checkbox v-model:checked="showRoadNetwork">显示路网</n-checkbox>-->
+
+      <div class="statistics-options">
+        <n-checkbox v-model:checked="coverPopulationStatistics">覆盖人口统计</n-checkbox>
         <n-checkbox v-model:checked="coverPOIStatistics">覆盖POI统计</n-checkbox>
-        <n-checkbox v-model:checked="showPOIFeatures">显示POI要素</n-checkbox>
       </div>
 
       <!-- 执行分析按钮 -->
       <n-button type="primary" @click="executeAnalysis">执行分析</n-button>
+
+      <h4 class="layer-options-label">附加图层显示：</h4>
+      <div class="layer-options">
+        <n-checkbox v-model:checked="showPopulationGrid">显示人口栅格</n-checkbox>
+        <n-checkbox v-model:checked="showPOIFeatures">显示POI要素</n-checkbox>
+      </div>
     </div>
   </div>
 
@@ -237,6 +232,9 @@ h3 {
   font-size: 18px;
 }
 
+h4 {
+  margin: 0 0 5px;
+}
 
 .action-window-enter-active,
 .action-window-leave-active {
@@ -274,16 +272,28 @@ h3 {
   background-color: #e6f7ff;
 }
 
-.buffer-range {
+.option-item {
   display: flex;
   align-items: center;
   margin-bottom: 16px;
 }
 
-.population-options,
-.poi-options {
+.option-select{
+  width: 150px;
+}
+
+.statistics-options{
   display: flex;
   justify-content: space-between;
   margin-bottom: 16px;
+}
+
+.layer-options{
+  display: flex;
+  justify-content: space-between;
+}
+
+.layer-options-label{
+  margin-top: 10px;
 }
 </style>

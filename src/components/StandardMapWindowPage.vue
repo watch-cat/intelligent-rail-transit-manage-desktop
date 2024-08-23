@@ -125,8 +125,6 @@ const closeProjectWindow = () => {
 .window-content {
   flex: 1;
   display: flex;
-  flex-direction: column;
-  justify-content: space-between; /* 在内容之间保持空间 */
 }
 
 h3 {

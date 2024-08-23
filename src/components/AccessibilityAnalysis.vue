@@ -13,10 +13,10 @@ var view;
 onMounted(() => {
   view = new MapView({
     map: map,
-    center: [117.199518, 39.125969], // 经度，纬度
-    zoom: 15,
+    center: [113.260181, 23.131425], // 经度，纬度
+    zoom: 13,
     constraints: {
-      minZoom: 7,
+      minZoom: 8,
       maxZoom: 18
     },
     container: "main-map"
@@ -45,15 +45,6 @@ const closeProjectWindow = () => {
 const selectedCity = ref(null);
 const selectedLines = ref([]);
 const selectedStation = ref(null);
-
-const cityOptions = [
-  { label: '广州', value: 'guangzhou' },
-  { label: '深圳', value: 'shenzhen' },
-  { label: '珠海', value: 'zhuhai' },
-  { label: '佛山', value: 'foshan' },
-  { label: '东莞', value: 'dongguan' },
-  // 其他城市选项...
-];
 
 const lineOptions = ref([
   { name: '1号线', id: 1 },
@@ -142,9 +133,10 @@ const executeStationAccessibilityAnalysis = () => {
 
     <div class="window-content">
       <!-- 城市选择 -->
-      <n-select v-model:value="selectedCity" :options="cityOptions" label="选择城市" style="margin-bottom: 16px;" />
+<!--      <n-select v-model:value="selectedCity" :options="cityOptions" label="选择城市" style="margin-bottom: 16px;" />-->
 
       <!-- 线路选择 -->
+      <h4>请选择要分析的线路：</h4>
       <div class="line-selection">
         <div class="line-selection-actions">
           <n-button size="small" @click="selectAllLines">全选</n-button>
@@ -168,6 +160,7 @@ const executeStationAccessibilityAnalysis = () => {
       </n-button>
 
       <!-- 线路和站点选择 -->
+      <h4>请选择要分析的站点：</h4>
       <n-cascader v-model:value="selectedStation" :options="stationOptions" placeholder="选择线路和站点" />
 
       <!-- 执行站点可达性分析 -->
@@ -233,6 +226,9 @@ h3 {
   font-size: 18px;
 }
 
+h4 {
+  margin: 0 0 5px;
+}
 
 .action-window-enter-active,
 .action-window-leave-active {
