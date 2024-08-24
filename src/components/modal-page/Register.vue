@@ -2,15 +2,17 @@
   <div>
     <n-card title="用户注册">
       <n-form class="form">
-        <n-form-item label="邮箱">
-          <div class="email-verification">
-            <n-input v-model="email" placeholder="请输入注册邮箱" />
-            <n-button class="button verify-button" type="primary" @click="sendVerificationCode">获取验证码</n-button>
-          </div>
-        </n-form-item>
-        <n-form-item label="验证码">
-          <n-input v-model="verificationCode" placeholder="请输入验证码" />
-        </n-form-item>
+        <div v-if="false"> <!--暂时隐藏邮箱验证码功能，未来可以绑定变量-->
+          <n-form-item label="邮箱">
+            <div class="email-verification">
+              <n-input v-model="email" placeholder="请输入注册邮箱" />
+              <n-button class="button verify-button" type="primary" @click="sendVerificationCode">获取验证码</n-button>
+            </div>
+          </n-form-item>
+          <n-form-item label="验证码">
+            <n-input v-model="verificationCode" placeholder="请输入验证码" />
+          </n-form-item>
+        </div>
         <n-form-item label="用户名">
           <n-input v-model="username" placeholder="请输入用户名" />
         </n-form-item>
