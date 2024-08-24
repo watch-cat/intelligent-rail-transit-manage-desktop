@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@geoscene/core": "^4.27.4",
+    "axios": "^1.7.5",
     "echarts": "^5.5.1",
     "vue": "^3.4.29",
     "vue-router": "^4.4.3"

@@ -2,16 +2,27 @@
 import Map from "@geoscene/core/Map"
 import MapView from "@geoscene/core/views/MapView";
 import FeatureLayer from "@geoscene/core/layers/FeatureLayer";
-import { onMounted, ref } from "vue";
-import { Document, Close } from "@vicons/ionicons5";
-import { NFloatButton, NIcon, NButton, NSelect, NList, NListItem, NCheckbox } from "naive-ui";
+import Legend from "@geoscene/core/widgets/Legend";
+import Expand from "@geoscene/core/widgets/Expand";
+import {onMounted, ref, watch} from "vue";
+import { Close, Build, StatsChart } from "@vicons/ionicons5";
+import { NFloatButton, NIcon, NButton, NSelect, NList, NListItem, NCheckbox, NSwitch } from "naive-ui";
+import TileLayer from "@geoscene/core/layers/TileLayer";
 
+// 缓冲区要素服务URL
+const buffer200LayerURL = 'https://116.196.70.192/server/rest/services/Hosted/广州佛山缓冲区综合地图__WFL1/FeatureServer/2'
+const buffer500LayerURL = 'https://116.196.70.192/server/rest/services/Hosted/广州佛山缓冲区综合地图__WFL1/FeatureServer/1'
+const buffer1000LayerURL = 'https://116.196.70.192/server/rest/services/Hosted/广州佛山缓冲区综合地图__WFL1/FeatureServer/0'
+
+// 地图和view定义
 const map = new Map({
-  basemap: "tianditu-vector", // 底图图层服务
+  basemap: "tianditu-vector",
 });
+let view;
+let legend;
 
 onMounted(() => {
-  const view = new MapView({
+  view = new MapView({
     map: map,
     center: [113.260181, 23.131425], // 经度，纬度
     zoom: 13,
@@ -22,14 +33,43 @@ onMounted(() => {
     container: "main-map"
   });
 
-  let railAndStationsLayer = new FeatureLayer({
-    url: 'https://116.196.70.192/server/rest/services/Hosted/广州佛山缓冲区综合地图__WFL1/FeatureServer/2'
-  })
+  legend = new Legend({
+    view: view,  // 这应该是你地图的视图变量名
+    layerInfos: []
+  });
 
-  map.add(railAndStationsLayer)
+  const legendExpand = new Expand({
+    view: view,
+    content: legend,
+    expanded: false  // 根据需要设置为true或false
+  });
+
+  view.ui.add(legendExpand, "bottom-right");
+
+  // let railAndStationsLayer = new FeatureLayer({
+  //   url: buffer200LayerURL
+  // })
+  //
+  // map.add(railAndStationsLayer)
+
+  loadLineOptions()
 })
 
-const showAnalysisWindow = ref(false);
+const loadLineOptions = async () => {
+  try {
+    const response = await fetch("/src/data/service-analysis/BufferStations.json");
+    const stations = await response.json();
+    lineOptions.value = Object.keys(stations).map((key) => ({
+      id: key, // 将key作为id
+      name: stations[key], // 将value作为name
+    }));
+  } catch (error) {
+    console.error("Failed to load station data:", error);
+  }
+};
+
+
+const showAnalysisWindow = ref(true);
 const showProjectWindow = ref(false);
 
 const openProjectWindow = () => {
@@ -52,7 +92,7 @@ const closeProjectWindow = () => {
 const selectedLines = ref([]);
 const bufferRange = ref(200);
 // const customBufferRange = ref(false);
-const renderMode = ref("simple-marker");
+const renderMode = ref("simple-fill");
 // const showRoadNetwork = ref(true);
 const coverPopulationStatistics = ref(true);
 const showPopulationGrid = ref(false);
@@ -73,7 +113,7 @@ const bufferRangeOptions = [
 ];
 
 const renderModeOptions = [
-  { label: '单一符号', value: 'simple-marker' },
+  { label: '单一符号', value: 'simple-fill' },
   { label: '基于覆盖人口渐变', value: 'people-gradual' },
   { label: '基于覆盖POI渐变', value: 'poi-gradual' },
   { label: '基于覆盖人口分级', value: 'people-classify' },
@@ -96,10 +136,191 @@ const deselectAllLines = () => {
   selectedLines.value = [];
 };
 
-const executeAnalysis = () => {
-  // 执行分析的逻辑
+let populationGridLayer;
+// 监听 showPopulationGrid 的变化
+watch(showPopulationGrid, (newValue) => {
+  if (newValue) {
+    if (!populationGridLayer) {
+      // 如果图层未初始化，初始化图层并添加到地图
+      populationGridLayer = new TileLayer({
+        url: 'https://116.196.70.192/server/rest/services/Hosted/广州佛山人口栅格_WTL1/MapServer'
+      });
+      map.add(populationGridLayer);
+    } else {
+      // 如果图层已存在，使其可见
+      populationGridLayer.visible = true;
+    }
+  } else {
+    // 如果切换为 false，则隐藏图层
+    if (populationGridLayer) {
+      populationGridLayer.visible = false;
+    }
+  }
+});
+
+let serviceBufferFeatureLayer
+const executeAnalysis = async () => {
+  let currentBufferLayerURL;
+  if (bufferRange.value === 1000) {
+    currentBufferLayerURL = buffer1000LayerURL
+  } else if (bufferRange.value === 500) {
+    currentBufferLayerURL = buffer500LayerURL
+  } else {
+    currentBufferLayerURL = buffer200LayerURL
+  }
+
+  map.remove(serviceBufferFeatureLayer)
+  serviceBufferFeatureLayer = new FeatureLayer({
+    url: currentBufferLayerURL,
+    definitionExpression: buildDefinitionExpression(),
+  });
+
+  if (renderMode.value === "simple-fill") {
+    serviceBufferFeatureLayer.renderer = {
+      type: "simple",
+      symbol: {
+        type: "simple-fill",
+        color: "rgba(173, 216, 230, 0.6)",  // 浅蓝色，60%透明度
+        outline: {
+          color: "#007BFF",
+          width: 1
+        }
+      }
+    };
+  } else if (renderMode.value === "people-gradual") {
+    const { min, max } = await queryPopulationStatistics();
+
+    serviceBufferFeatureLayer.renderer = {
+      type: "simple",
+      symbol: {
+        type: "simple-fill",
+        color: "rgba(200, 200, 200, 0.6)",  // 白色，60%透明度，作为渐变的基础色
+        outline: {
+          color: "#000000",
+          width: 0.5
+        }
+      },
+      visualVariables: [{
+        type: "color",
+        field: `广州${bufferRange.value}人口_sum`,
+        stops: [
+          { value: min, color: "rgba(255, 255, 255, 0.6)" },  // 最小值白色，60%透明度
+          { value: max, color: "rgba(255, 0, 0, 0.6)" }  // 最大值红色，60%透明度
+        ]
+      }]
+    };
+  } else if (renderMode.value === "people-classify") {
+    const { min, max } = await queryPopulationStatistics();  // 获取最大值和最小值
+
+    const interval = (max - min) / 4;  // 将范围划分为4个等级
+    serviceBufferFeatureLayer.renderer = {
+      type: "class-breaks",
+      field: `广州${bufferRange.value}人口_sum`,
+      defaultSymbol: {  // 为无数据项添加默认符号
+        type: "simple-fill",
+        color: "rgba(200, 200, 200, 0.6)",  // 灰色，60%透明度
+        outline: {
+          color: "#000000",
+          width: 0.5
+        }
+      },
+      classBreakInfos: [
+        {
+          minValue: min,
+          maxValue: min + interval,
+          symbol: {
+            type: "simple-fill",
+            color: "rgba(255, 255, 204, 0.6)",  // 浅黄色，60%透明度
+            outline: {
+              color: "#000000",
+              width: 0.5
+            }
+          },
+          label: `${min.toFixed(2)} - ${(min + interval).toFixed(2)}`
+        },
+        {
+          minValue: min + interval,
+          maxValue: min + 2 * interval,
+          symbol: {
+            type: "simple-fill",
+            color: "rgba(255, 237, 160, 0.6)",  // 浅橙色，60%透明度
+            outline: {
+              color: "#000000",
+              width: 0.5
+            }
+          },
+          label: `${(min + interval).toFixed(2)} - ${(min + 2 * interval).toFixed(2)}`
+        },
+        {
+          minValue: min + 2 * interval,
+          maxValue: min + 3 * interval,
+          symbol: {
+            type: "simple-fill",
+            color: "rgba(254, 178, 76, 0.6)",  // 橙色，60%透明度
+            outline: {
+              color: "#000000",
+              width: 0.5
+            }
+          },
+          label: `${(min + 2 * interval).toFixed(2)} - ${(min + 3 * interval).toFixed(2)}`
+        },
+        {
+          minValue: min + 3 * interval,
+          maxValue: max,
+          symbol: {
+            type: "simple-fill",
+            color: "rgba(240, 59, 32, 0.6)",  // 红色，60%透明度
+            outline: {
+              color: "#000000",
+              width: 0.5
+            }
+          },
+          label: `${(min + 3 * interval).toFixed(2)} - ${max.toFixed(2)}`
+        }
+      ]
+    };
+  }
+
+
+  map.add(serviceBufferFeatureLayer)
+
+  legend.layerInfos = [{
+    layer: serviceBufferFeatureLayer,
+    title: '轨道站点服务缓冲区'
+  }]
 };
 
+const buildDefinitionExpression = () => {
+  if (selectedLines.value.length > 0) {
+    const lineNames = selectedLines.value.map(line => `'${line.name}'`).join(",");
+    return `广州${bufferRange.value}缓冲区_线路名称 IN (${lineNames})`; // 使用中文“线路名称”列名进行筛选
+  }
+  return "1=0";
+};
+
+const queryPopulationStatistics = async () => {
+  const query = serviceBufferFeatureLayer.createQuery();
+  query.outStatistics = [
+    {
+      statisticType: "min",
+      onStatisticField: `广州${bufferRange.value}人口_sum`,
+      outStatisticFieldName: "minPopulation"
+    },
+    {
+      statisticType: "max",
+      onStatisticField: `广州${bufferRange.value}人口_sum`,
+      outStatisticFieldName: "maxPopulation"
+    }
+  ];
+
+  const response = await serviceBufferFeatureLayer.queryFeatures(query);
+  const stats = response.features[0].attributes;
+  console.log(stats)
+  return {
+    min: stats.minPopulation,
+    max: stats.maxPopulation
+  };
+};
 </script>
 
 <template>
@@ -107,19 +328,19 @@ const executeAnalysis = () => {
 
   <n-float-button :width="80" :left="60" :top="80" shape="circle" @click="openAnalysisWindow">
     <n-icon>
-      <Document  />
+      <Build  />
     </n-icon>
     <template #description>
-      ↓分析窗口
+      分析窗口
     </template>
   </n-float-button>
 
   <n-float-button :width="80" :right="60" :top="80" shape="circle" @click="openProjectWindow">
     <n-icon>
-      <Document  />
+      <StatsChart  />
     </n-icon>
     <template #description>
-      ↓数据统计
+      数据统计
     </template>
   </n-float-button>
 
@@ -142,7 +363,7 @@ const executeAnalysis = () => {
           <n-button size="small" @click="selectAllLines">全选</n-button>
           <n-button size="small" @click="deselectAllLines">全部取消</n-button>
         </div>
-        <n-list bordered>
+        <n-list bordered class="scrollable-list">
           <n-list-item
               v-for="line in lineOptions"
               :key="line.id"
@@ -153,6 +374,7 @@ const executeAnalysis = () => {
           </n-list-item>
         </n-list>
       </div>
+
 
       <!-- 缓冲区范围和自定义数值 -->
       <div class="option-item">
@@ -180,8 +402,8 @@ const executeAnalysis = () => {
 
       <h4 class="layer-options-label">附加图层显示：</h4>
       <div class="layer-options">
-        <n-checkbox v-model:checked="showPopulationGrid">显示人口栅格</n-checkbox>
-        <n-checkbox v-model:checked="showPOIFeatures">显示POI要素</n-checkbox>
+        显示人口栅格：<n-switch v-model:value="showPopulationGrid" />
+        显示POI要素：<n-switch v-model:value="showPOIFeatures" />
       </div>
     </div>
   </div>
@@ -192,7 +414,7 @@ const executeAnalysis = () => {
         <Close />
       </n-icon>
     </n-button>
-    <h3>项目窗口</h3>
+    <h3>数据统计</h3>
   </div>
 </template>
 
@@ -279,7 +501,24 @@ h4 {
 }
 
 .line-selection .selected {
-  background-color: #e6f7ff;
+  background-color: #007BFF;
+}
+
+.scrollable-list {
+  max-height: 200px;
+  overflow-y: auto; /* 启用垂直滚动 */
+}
+
+.selected {
+  background-color: #007BFF; /* 选中项的背景色 */
+  color: white; /* 选中项的文字颜色 */
+  border-radius: 4px; /* 选中项的边框圆角 */
+  padding: 5px; /* 内边距，增加清晰度 */
+  font-weight: bold; /* 加粗文字 */
+}
+
+.selected:hover {
+  background-color: #0056b3; /* 选中项的悬停颜色 */
 }
 
 .option-item {
@@ -296,11 +535,6 @@ h4 {
   display: flex;
   justify-content: space-between;
   margin-bottom: 16px;
-}
-
-.layer-options{
-  display: flex;
-  justify-content: space-between;
 }
 
 .layer-options-label{
