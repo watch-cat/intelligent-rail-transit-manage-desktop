@@ -1,6 +1,7 @@
 <script setup>
 import Map from "@geoscene/core/Map"
 import MapView from "@geoscene/core/views/MapView";
+import FeatureLayer from "@geoscene/core/layers/FeatureLayer";
 import { onMounted, ref } from "vue";
 import { Document, Close } from "@vicons/ionicons5";
 import { NFloatButton, NIcon, NButton, NSelect, NList, NListItem, NCheckbox } from "naive-ui";
@@ -20,6 +21,12 @@ onMounted(() => {
     },
     container: "main-map"
   });
+
+  let railAndStationsLayer = new FeatureLayer({
+    url: 'https://116.196.70.192/server/rest/services/Hosted/广州佛山缓冲区综合地图__WFL1/FeatureServer/2'
+  })
+
+  map.add(railAndStationsLayer)
 })
 
 const showAnalysisWindow = ref(false);
@@ -45,7 +52,7 @@ const closeProjectWindow = () => {
 const selectedLines = ref([]);
 const bufferRange = ref(200);
 // const customBufferRange = ref(false);
-const renderMode = ref("linear");
+const renderMode = ref("simple-marker");
 // const showRoadNetwork = ref(true);
 const coverPopulationStatistics = ref(true);
 const showPopulationGrid = ref(false);
@@ -282,7 +289,7 @@ h4 {
 }
 
 .option-select{
-  width: 150px;
+  width: 180px;
 }
 
 .statistics-options{
