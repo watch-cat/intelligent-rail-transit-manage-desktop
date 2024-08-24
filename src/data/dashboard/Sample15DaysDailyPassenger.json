@@ -1,0 +1,94 @@
+{
+  "data": [
+    {
+      "date": "2024/8/9",
+      "Guangzhou": 1019,
+      "Foshan": 24.96,
+      "Total": 1043.96
+    },
+    {
+      "date": "2024/8/10",
+      "Guangzhou": 893.7,
+      "Foshan": 26.84,
+      "Total": 920.54
+    },
+    {
+      "date": "2024/8/11",
+      "Guangzhou": 765.5,
+      "Foshan": 23.1,
+      "Total": 788.6
+    },
+    {
+      "date": "2024/8/12",
+      "Guangzhou": 963.8,
+      "Foshan": 23.77,
+      "Total": 987.57
+    },
+    {
+      "date": "2024/8/13",
+      "Guangzhou": 970.4,
+      "Foshan": 23.71,
+      "Total": 994.11
+    },
+    {
+      "date": "2024/8/14",
+      "Guangzhou": 937.2,
+      "Foshan": 22.75,
+      "Total": 959.95
+    },
+    {
+      "date": "2024/8/15",
+      "Guangzhou": 924.8,
+      "Foshan": 21.56,
+      "Total": 946.36
+    },
+    {
+      "date": "2024/8/16",
+      "Guangzhou": 1010.4,
+      "Foshan": 24.84,
+      "Total": 1035.24
+    },
+    {
+      "date": "2024/8/17",
+      "Guangzhou": 732.3,
+      "Foshan": 21.4,
+      "Total": 753.7
+    },
+    {
+      "date": "2024/8/18",
+      "Guangzhou": 741.1,
+      "Foshan": 22.29,
+      "Total": 763.39
+    },
+    {
+      "date": "2024/8/19",
+      "Guangzhou": 938.5,
+      "Foshan": 23.06,
+      "Total": 961.56
+    },
+    {
+      "date": "2024/8/20",
+      "Guangzhou": 944.7,
+      "Foshan": 22.82,
+      "Total": 967.52
+    },
+    {
+      "date": "2024/8/21",
+      "Guangzhou": 871.5,
+      "Foshan": 20.94,
+      "Total": 892.44
+    },
+    {
+      "date": "2024/8/22",
+      "Guangzhou": 947.9,
+      "Foshan": 22.64,
+      "Total": 970.54
+    },
+    {
+      "date": "2024/8/23",
+      "Guangzhou": 1036.4,
+      "Foshan": 33.66,
+      "Total": 1070.06
+    }
+  ]
+}

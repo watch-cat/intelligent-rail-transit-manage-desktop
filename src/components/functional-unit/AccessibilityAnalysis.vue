@@ -2,7 +2,7 @@
 import Map from "@geoscene/core/Map"
 import MapView from "@geoscene/core/views/MapView";
 import { onMounted, ref } from "vue";
-import { Document, Close } from "@vicons/ionicons5";
+import { Close, Build, StatsChart } from "@vicons/ionicons5";
 import { NFloatButton, NIcon, NButton, NSelect, NList, NListItem, NCascader } from "naive-ui";
 
 const map = new Map({
@@ -107,19 +107,19 @@ const executeStationAccessibilityAnalysis = () => {
 
   <n-float-button :width="80" :left="60" :top="80" shape="circle" @click="openAnalysisWindow">
     <n-icon>
-      <Document  />
+      <Build  />
     </n-icon>
     <template #description>
-      ↓分析窗口
+      分析窗口
     </template>
   </n-float-button>
 
   <n-float-button :width="80" :right="60" :top="80" shape="circle" @click="openProjectWindow">
     <n-icon>
-      <Document  />
+      <StatsChart  />
     </n-icon>
     <template #description>
-      ↓数据统计
+      数据统计
     </template>
   </n-float-button>
 
@@ -142,7 +142,7 @@ const executeStationAccessibilityAnalysis = () => {
           <n-button size="small" @click="selectAllLines">全选</n-button>
           <n-button size="small" @click="deselectAllLines">全部取消</n-button>
         </div>
-        <n-list bordered>
+        <n-list bordered class="scrollable-list">
           <n-list-item
               v-for="line in lineOptions"
               :key="line.id"
@@ -263,6 +263,19 @@ h4 {
 }
 
 .line-selection .selected {
-  background-color: #e6f7ff;
+  background-color: #007BFF;
+}
+
+.scrollable-list {
+  max-height: 200px;
+  overflow-y: auto; /* 启用垂直滚动 */
+}
+
+.selected {
+  background-color: #007BFF; /* 选中项的背景色 */
+  color: white; /* 选中项的文字颜色 */
+  border-radius: 4px; /* 选中项的边框圆角 */
+  padding: 5px; /* 内边距，增加清晰度 */
+  font-weight: bold; /* 加粗文字 */
 }
 </style>

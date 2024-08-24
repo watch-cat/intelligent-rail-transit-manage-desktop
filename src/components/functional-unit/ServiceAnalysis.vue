@@ -8,6 +8,7 @@ import {onMounted, ref, watch} from "vue";
 import { Close, Build, StatsChart } from "@vicons/ionicons5";
 import { NFloatButton, NIcon, NButton, NSelect, NList, NListItem, NCheckbox, NSwitch } from "naive-ui";
 import TileLayer from "@geoscene/core/layers/TileLayer";
+import bufferStations from "@/data/service-analysis/BufferStations.json";
 
 // 缓冲区要素服务URL
 const buffer200LayerURL = 'https://116.196.70.192/server/rest/services/Hosted/广州佛山缓冲区综合地图__WFL1/FeatureServer/2'
@@ -57,8 +58,7 @@ onMounted(() => {
 
 const loadLineOptions = async () => {
   try {
-    const response = await fetch("/src/data/service-analysis/BufferStations.json");
-    const stations = await response.json();
+    const stations = bufferStations;
     lineOptions.value = Object.keys(stations).map((key) => ({
       id: key, // 将key作为id
       name: stations[key], // 将value作为name

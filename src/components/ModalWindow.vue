@@ -21,9 +21,9 @@
 import { ref } from 'vue';
 import { Close } from '@vicons/ionicons5';
 import { NButton, NIcon } from "naive-ui";
-import Login from '../components/Login.vue';
-import Register from '../components/Register.vue';
-import Settings from '../components/Settings.vue';
+import Login from './modal-page/Login.vue';
+import Register from './modal-page/Register.vue';
+import Settings from './modal-page/Settings.vue';
 
 const emit = defineEmits(['close']);
 const props = defineProps({

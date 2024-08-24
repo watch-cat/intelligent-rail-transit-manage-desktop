@@ -2,7 +2,7 @@
 import Map from "@geoscene/core/Map"
 import MapView from "@geoscene/core/views/MapView";
 import { onMounted, ref } from "vue";
-import { Document, Close, EllipsisHorizontal } from "@vicons/ionicons5";
+import { Document, Close, EllipsisHorizontal, Pencil } from "@vicons/ionicons5";
 import { NFloatButton, NIcon, NButton, NDropdown, NSelect, NList, NListItem, NTabs, NTabPane, NInput,  NDivider } from "naive-ui";
 
 const map = new Map({
@@ -137,10 +137,10 @@ const createProject = () => {
 
   <n-float-button :width="80" :left="60" :top="80" shape="circle" @click="openAnalysisWindow">
     <n-icon>
-      <Document  />
+      <Pencil  />
     </n-icon>
     <template #description>
-      ↓线路编辑
+      线路编辑
     </template>
   </n-float-button>
 
@@ -149,7 +149,7 @@ const createProject = () => {
       <Document  />
     </n-icon>
     <template #description>
-      ↓项目管理
+      项目管理
     </template>
   </n-float-button>
 

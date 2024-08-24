@@ -2,7 +2,7 @@
 import Map from "@geoscene/core/Map"
 import MapView from "@geoscene/core/views/MapView";
 import { onMounted, ref } from "vue";
-import { Document, Close } from "@vicons/ionicons5";
+import { Navigate, Close } from "@vicons/ionicons5";
 import { NFloatButton, NIcon, NButton, NRadioGroup, NRadio, NCascader, NAutoComplete, NTabs, NTabPane, NTimeline, NTimelineItem } from "naive-ui";
 
 const map = new Map({
@@ -107,10 +107,10 @@ const closeNaviWindow = () => {
 
   <n-float-button :width="80" :left="60" :top="80" shape="circle" @click="openNaviWindow">
     <n-icon>
-      <Document  />
+      <Navigate  />
     </n-icon>
     <template #description>
-      ↓分析窗口
+      分析窗口
     </template>
   </n-float-button>
 

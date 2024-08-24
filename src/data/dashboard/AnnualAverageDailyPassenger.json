@@ -1,0 +1,46 @@
+{
+  "years": [
+    {
+      "year": "2018年",
+      "Guangzhou": 829.06,
+      "Foshan": 0,
+      "Total": 829.06
+    },
+    {
+      "year": "2019年",
+      "Guangzhou": 905.72,
+      "Foshan": 0,
+      "Total": 905.72
+    },
+    {
+      "year": "2020年",
+      "Guangzhou": 659.16,
+      "Foshan": 0,
+      "Total": 659.16
+    },
+    {
+      "year": "2021年",
+      "Guangzhou": 776.43,
+      "Foshan": 8.9,
+      "Total": 785.33
+    },
+    {
+      "year": "2022年",
+      "Guangzhou": 646.01,
+      "Foshan": 6.33,
+      "Total": 652.34
+    },
+    {
+      "year": "2023年",
+      "Guangzhou": 857.24,
+      "Foshan": 18.76,
+      "Total": 876
+    },
+    {
+      "year": "2024年",
+      "Guangzhou": 878.41,
+      "Foshan": 22.07,
+      "Total": 900.48
+    }
+  ]
+}

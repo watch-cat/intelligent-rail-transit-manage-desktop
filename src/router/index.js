@@ -1,14 +1,14 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
-import DevelopmentSimulate from '../components/DevelopmentSimulate.vue'
+import DevelopmentSimulate from '../components/functional-unit/DevelopmentSimulate.vue'
 
 const routes = [
     { path: '/', redirect: '/dashboard' },
-    { path: '/dashboard', component: () => import('../components/Dashboard.vue') },
-    { path: '/operation-monitor', component: () => import('../components/OperationMonitor.vue') },
-    { path: '/rail-navi', component: () => import('../components/RailNavi.vue') },
-    { path: '/service-analysis', component: () => import('../components/ServiceAnalysis.vue') },
-    { path: '/accessibility-analysis', component: () => import('../components/AccessibilityAnalysis.vue') },
-    { path: '/development-simulate', component: () => import('../components/DevelopmentSimulate.vue') }
+    { path: '/dashboard', component: () => import('../components/functional-unit/Dashboard.vue') },
+    { path: '/operation-monitor', component: () => import('../components/functional-unit/OperationMonitor.vue') },
+    { path: '/rail-navi', component: () => import('../components/functional-unit/RailNavi.vue') },
+    { path: '/service-analysis', component: () => import('../components/functional-unit/ServiceAnalysis.vue') },
+    { path: '/accessibility-analysis', component: () => import('../components/functional-unit/AccessibilityAnalysis.vue') },
+    { path: '/development-simulate', component: () => import('../components/functional-unit/DevelopmentSimulate.vue') }
     // { path: '/development-simulate', component: DevelopmentSimulate }
 ]
 

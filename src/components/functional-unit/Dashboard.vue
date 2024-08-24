@@ -3,7 +3,9 @@ import Map from "@geoscene/core/Map";
 import MapView from "@geoscene/core/views/MapView";
 import { onMounted } from "vue";
 import * as echarts from "echarts";
-import DistrictRailStatistics from "@/data/dashboard/DistrictRailStatistics.json"; // 导入JSON数据
+import DistrictRailStatistics from "@/data/dashboard/DistrictRailStatistics.json";
+import AnnualAverageDailyPassenger from "@/data/dashboard/AnnualAverageDailyPassenger.json"
+import Sample15DaysDailyPassenger from "@/data/dashboard/Sample15DaysDailyPassenger.json"
 
 // Initialize the map
 const map = new Map({
@@ -62,26 +64,36 @@ onMounted(() => {
     ],
   });
 
+  const dates15Days = Sample15DaysDailyPassenger.data.map(item => item.date);
+  const total15Days = Sample15DaysDailyPassenger.data.map(item => item.Total);
+
   chart3.setOption({
     title: { text: "近15日客流量" },
     tooltip: {
       trigger: 'axis',
-      formatter: '{b0}: {c0}'
+      formatter: '{b0}: {c0} 万人次'
     },
-    xAxis: { type: "category", data: Array.from({ length: 15 }, (_, i) => `Day ${i + 1}`) },
+    xAxis: { type: "category", data: dates15Days },
     yAxis: { type: "value" },
-    series: [{ type: "line", data: [120, 200, 150, 180, 260, 300, 220, 230, 210, 250, 270, 290, 310, 330, 340] }],
+    series: [
+      { name: "Total", type: "line", data: total15Days }
+    ]
   });
+
+  const years = AnnualAverageDailyPassenger.years.map(item => item.year);
+  const totalAnnual = AnnualAverageDailyPassenger.years.map(item => item.Total);
 
   chart4.setOption({
     title: { text: "近7年日均客流量" },
     tooltip: {
       trigger: 'axis',
-      formatter: '{b0}: {c0}'
+      formatter: '{b0}: {c0} 万人次'
     },
-    xAxis: { type: "category", data: ["Year 1", "Year 2", "Year 3"] },
+    xAxis: { type: "category", data: years },
     yAxis: { type: "value" },
-    series: [{ type: "bar", data: [500, 700, 900] }],
+    series: [
+      { name: "Total", type: "bar", data: totalAnnual }
+    ]
   });
 });
 
