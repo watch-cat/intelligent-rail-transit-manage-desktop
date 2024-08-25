@@ -4,16 +4,17 @@ import MapView from "@geoscene/core/views/MapView";
 import FeatureLayer from "@geoscene/core/layers/FeatureLayer";
 import Legend from "@geoscene/core/widgets/Legend";
 import Expand from "@geoscene/core/widgets/Expand";
-import {onMounted, ref, watch} from "vue";
+import {nextTick, onMounted, ref, watch} from "vue";
 import { Close, Build, StatsChart } from "@vicons/ionicons5";
 import { NFloatButton, NIcon, NButton, NSelect, NList, NListItem, NCheckbox, NSwitch } from "naive-ui";
 import TileLayer from "@geoscene/core/layers/TileLayer";
 import bufferStations from "@/data/service-analysis/BufferStations.json";
+import * as echarts from 'echarts';
 
 // 缓冲区要素服务URL
-const buffer200LayerURL = 'https://116.196.70.192/server/rest/services/Hosted/广州佛山缓冲区综合地图__WFL1/FeatureServer/2'
-const buffer500LayerURL = 'https://116.196.70.192/server/rest/services/Hosted/广州佛山缓冲区综合地图__WFL1/FeatureServer/1'
-const buffer1000LayerURL = 'https://116.196.70.192/server/rest/services/Hosted/广州佛山缓冲区综合地图__WFL1/FeatureServer/0'
+const buffer200LayerURL = 'https://116.196.70.192/server/rest/services/Hosted/广州佛山缓冲区综合地图v2_WFL1/FeatureServer/2'
+const buffer500LayerURL = 'https://116.196.70.192/server/rest/services/Hosted/广州佛山缓冲区综合地图v2_WFL1/FeatureServer/1'
+const buffer1000LayerURL = 'https://116.196.70.192/server/rest/services/Hosted/广州佛山缓冲区综合地图v2_WFL1/FeatureServer/0'
 
 // 地图和view定义
 const map = new Map({
@@ -21,6 +22,9 @@ const map = new Map({
 });
 let view;
 let legend;
+let populationGridLayer;
+let poiHeatTileLayer;
+const routePoiSummary = ref({});
 
 onMounted(() => {
   view = new MapView({
@@ -54,6 +58,21 @@ onMounted(() => {
   // map.add(railAndStationsLayer)
 
   loadLineOptions()
+
+  populationGridLayer = new TileLayer({
+    url: 'https://116.196.70.192/server/rest/services/Hosted/广州佛山人口栅格_WTL1/MapServer'
+  });
+  map.add(populationGridLayer);
+  populationGridLayer.visible = false
+
+  poiHeatTileLayer = new TileLayer({
+    url: 'https://116.196.70.192/server/rest/services/Hosted/广州佛山POI核密度栅格_WTL1/MapServer',
+    opacity: 0.5
+  });
+  map.add(poiHeatTileLayer);
+  poiHeatTileLayer.visible = false
+
+
 })
 
 const loadLineOptions = async () => {
@@ -97,7 +116,8 @@ const renderMode = ref("simple-fill");
 const coverPopulationStatistics = ref(true);
 const showPopulationGrid = ref(false);
 const coverPOIStatistics = ref(true);
-const showPOIFeatures = ref(false);
+const showPOIHeatMap = ref(false);
+const showRailAndStationFeature = ref(true); /*显示轨道要素*/
 
 const lineOptions = ref([
   { name: '1号线', id: 1 },
@@ -136,24 +156,29 @@ const deselectAllLines = () => {
   selectedLines.value = [];
 };
 
-let populationGridLayer;
 // 监听 showPopulationGrid 的变化
 watch(showPopulationGrid, (newValue) => {
   if (newValue) {
-    if (!populationGridLayer) {
-      // 如果图层未初始化，初始化图层并添加到地图
-      populationGridLayer = new TileLayer({
-        url: 'https://116.196.70.192/server/rest/services/Hosted/广州佛山人口栅格_WTL1/MapServer'
-      });
-      map.add(populationGridLayer);
-    } else {
-      // 如果图层已存在，使其可见
+    if (populationGridLayer) {
       populationGridLayer.visible = true;
     }
   } else {
     // 如果切换为 false，则隐藏图层
     if (populationGridLayer) {
       populationGridLayer.visible = false;
+    }
+  }
+});
+
+watch(showPOIHeatMap, (newValue) => {
+  if (newValue) {
+    if (poiHeatTileLayer) {
+      poiHeatTileLayer.visible = true;
+    }
+  } else {
+    // 如果切换为 false，则隐藏图层
+    if (poiHeatTileLayer) {
+      poiHeatTileLayer.visible = false;
     }
   }
 });
@@ -169,10 +194,72 @@ const executeAnalysis = async () => {
     currentBufferLayerURL = buffer200LayerURL
   }
 
+  let inFieldText = '_已处理_tabletoexcel__'
+  if (bufferRange.value === 1000){
+    inFieldText = '_已处理_tabletoexcel_1__'
+  }
+
+  const popupTemplate = {
+    title: "站点名称: {广州" + bufferRange.value + "缓冲区_站点名称}",
+    content: [
+      {
+        type: "text",
+        text: `
+        <b>覆盖人口:</b> {广州${bufferRange.value}人口_sum}<br/>
+        <b>覆盖POI总数:</b> {poi总数}<br/><br/>
+        <b>各类POI数量:</b><br/>
+      `
+      },
+      {
+        type: "media",
+        mediaInfos: [
+          {
+            title: "<b>各类POI数量分布</b>",
+            type: "pie-chart",
+            caption: "基于各类POI数量的分布",
+            value: {
+              fields: [
+                `广州${bufferRange.value}缓冲区${inFieldText}餐饮美食`,
+                `广州${bufferRange.value}缓冲区${inFieldText}公司企业`,
+                `广州${bufferRange.value}缓冲区${inFieldText}购物消费`,
+                `广州${bufferRange.value}缓冲区${inFieldText}交通设施`,
+                `广州${bufferRange.value}缓冲区${inFieldText}金融机构`,
+                `广州${bufferRange.value}缓冲区${inFieldText}旅游景点`,
+                `广州${bufferRange.value}缓冲区${inFieldText}汽车相关`,
+                `广州${bufferRange.value}缓冲区${inFieldText}商务住宅`,
+                `广州${bufferRange.value}缓冲区${inFieldText}生活服务`,
+                `广州${bufferRange.value}缓冲区${inFieldText}休闲娱乐`,
+                `广州${bufferRange.value}缓冲区${inFieldText}医疗保健`,
+                `广州${bufferRange.value}缓冲区${inFieldText}运动健身`
+              ],
+              tooltipField: "{name}",
+              chartTitle: [
+                "餐饮美食",
+                "公司企业",
+                "购物消费",
+                "交通设施",
+                "金融机构",
+                "旅游景点",
+                "汽车相关",
+                "商务住宅",
+                "生活服务",
+                "休闲娱乐",
+                "医疗保健",
+                "运动健身"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  };
+
+
   map.remove(serviceBufferFeatureLayer)
   serviceBufferFeatureLayer = new FeatureLayer({
     url: currentBufferLayerURL,
     definitionExpression: buildDefinitionExpression(),
+    popupTemplate: popupTemplate
   });
 
   if (renderMode.value === "simple-fill") {
@@ -279,8 +366,99 @@ const executeAnalysis = async () => {
         }
       ]
     };
-  }
+  }else if (renderMode.value === "poi-gradual") {
+    const { min, max } = await queryPOIStatistics();  // 获取“poi总数”字段的最大值和最小值
 
+    serviceBufferFeatureLayer.renderer = {
+      type: "simple",
+      symbol: {
+        type: "simple-fill",
+        color: "rgba(255, 255, 255, 0.6)",  // 白色，60%透明度，作为渐变的基础色
+        outline: {
+          color: "#000000",
+          width: 0.5
+        }
+      },
+      visualVariables: [{
+        type: "color",
+        field: `poi总数`,
+        stops: [
+          { value: min, color: "rgba(255, 255, 255, 0.6)" },  // 最小值白色，60%透明度
+          { value: max, color: "rgba(0, 0, 255, 0.6)" }  // 最大值蓝色，60%透明度
+        ]
+      }]
+    };
+  }else if (renderMode.value === "poi-classify") {
+    const { min, max } = await queryPOIStatistics();  // 获取“poi总数”字段的最大值和最小值
+
+    const interval = (max - min) / 4;  // 将范围划分为4个等级
+    serviceBufferFeatureLayer.renderer = {
+      type: "class-breaks",
+      field: `poi总数`,
+      defaultSymbol: {  // 为无数据项添加默认符号
+        type: "simple-fill",
+        color: "rgba(200, 200, 200, 0.6)",  // 灰色，60%透明度
+        outline: {
+          color: "#000000",
+          width: 0.5
+        }
+      },
+      classBreakInfos: [
+        {
+          minValue: min,
+          maxValue: min + interval,
+          symbol: {
+            type: "simple-fill",
+            color: "rgba(240, 240, 255, 0.6)",  // 浅蓝色，60%透明度
+            outline: {
+              color: "#000000",
+              width: 0.5
+            }
+          },
+          label: `${min.toFixed(2)} - ${(min + interval).toFixed(2)}`
+        },
+        {
+          minValue: min + interval,
+          maxValue: min + 2 * interval,
+          symbol: {
+            type: "simple-fill",
+            color: "rgba(189, 215, 231, 0.6)",  // 中蓝色，60%透明度
+            outline: {
+              color: "#000000",
+              width: 0.5
+            }
+          },
+          label: `${(min + interval).toFixed(2)} - ${(min + 2 * interval).toFixed(2)}`
+        },
+        {
+          minValue: min + 2 * interval,
+          maxValue: min + 3 * interval,
+          symbol: {
+            type: "simple-fill",
+            color: "rgba(107, 174, 214, 0.6)",  // 蓝色，60%透明度
+            outline: {
+              color: "#000000",
+              width: 0.5
+            }
+          },
+          label: `${(min + 2 * interval).toFixed(2)} - ${(min + 3 * interval).toFixed(2)}`
+        },
+        {
+          minValue: min + 3 * interval,
+          maxValue: max,
+          symbol: {
+            type: "simple-fill",
+            color: "rgba(33, 113, 181, 0.6)",  // 深蓝色，60%透明度
+            outline: {
+              color: "#000000",
+              width: 0.5
+            }
+          },
+          label: `${(min + 3 * interval).toFixed(2)} - ${max.toFixed(2)}`
+        }
+      ]
+    };
+  }
 
   map.add(serviceBufferFeatureLayer)
 
@@ -288,6 +466,17 @@ const executeAnalysis = async () => {
     layer: serviceBufferFeatureLayer,
     title: '轨道站点服务缓冲区'
   }]
+
+  const features = await serviceBufferFeatureLayer.queryFeatures().then(result => result.features);
+
+  // 计算汇总数据
+  computeRoutePoiSummary(features);
+  showProjectWindow.value = true
+
+  // 确保图表容器已经渲染完毕后再初始化图表
+  await nextTick(() => {
+    initECharts();
+  });
 };
 
 const buildDefinitionExpression = () => {
@@ -321,6 +510,130 @@ const queryPopulationStatistics = async () => {
     max: stats.maxPopulation
   };
 };
+
+const queryPOIStatistics = async () => {
+  const query = serviceBufferFeatureLayer.createQuery();
+  query.outStatistics = [
+    {
+      statisticType: "min",
+      onStatisticField: `poi总数`,
+      outStatisticFieldName: "minPOICount"
+    },
+    {
+      statisticType: "max",
+      onStatisticField: `poi总数`,
+      outStatisticFieldName: "maxPOICount"
+    }
+  ];
+
+  const response = await serviceBufferFeatureLayer.queryFeatures(query);
+  const stats = response.features[0].attributes;
+  console.log(stats)
+  return {
+    min: stats.minPOICount,
+    max: stats.maxPOICount
+  };
+};
+
+// 计算各线路的POI总数和人口数量汇总
+const computeRoutePoiSummary = (features) => {
+  const summary = {};
+
+  features.forEach(feature => {
+    const routeName = feature.attributes[`广州${bufferRange.value}缓冲区_线路名称`]; // 修改为实际的线路名称字段
+    const stationName = feature.attributes[`广州${bufferRange.value}缓冲区_站点名称`]; // 修改为实际的站点名称字段
+    const population = feature.attributes[`广州${bufferRange.value}人口_sum`]; // 修改为实际的人口数量字段
+    const poiCount = feature.attributes['poi总数']; // 修改为实际的POI总数字段
+
+    if (!summary[routeName]) {
+      summary[routeName] = {
+        population: 0,
+        poiCount: 0,
+      };
+    }
+
+    summary[routeName].population += population;
+    summary[routeName].poiCount += poiCount;
+  });
+
+  routePoiSummary.value = summary;
+};
+
+// 初始化 ECharts 图表
+const initECharts = () => {
+  // 条形图实例
+  const barChart = echarts.init(routePoiBarChart.value);
+  // 饼图实例
+  const pieChart = echarts.init(routePoiPieChart.value);
+
+  // 准备数据
+  const routes = Object.keys(routePoiSummary.value);
+  const populations = routes.map(route => routePoiSummary.value[route].population);
+  const poiCounts = routes.map(route => routePoiSummary.value[route].poiCount);
+
+  // 条形图配置项 - 显示各线路覆盖总人口
+  const barOption = {
+    title: {
+      text: '各线路覆盖总人口统计',
+      left: 'center'
+    },
+    tooltip: {},
+    xAxis: {
+      type: 'category',
+      data: routes
+    },
+    yAxis: {
+      type: 'value'
+    },
+    series: [{
+      name: '覆盖人口',
+      type: 'bar',
+      data: populations
+    }]
+  };
+
+  // 饼图配置项 - 显示各线路覆盖POI总数分布
+  const pieOption = {
+    title: {
+      text: '各线路覆盖POI总数分布',
+      left: 'center',
+      top: '10%'
+    },
+    tooltip: {
+      trigger: 'item'
+    },
+    // legend: {
+    //   orient: 'vertical',
+    //   left: 'left'
+    // },
+    series: [{
+      name: 'POI总数',
+      type: 'pie',
+      radius: '50%',
+      data: routes.map(route => ({
+        value: routePoiSummary.value[route].poiCount,
+        name: route
+      })),
+      emphasis: {
+        itemStyle: {
+          shadowBlur: 10,
+          shadowOffsetX: 0,
+          shadowColor: 'rgba(0, 0, 0, 0.5)'
+        }
+      }
+    }]
+  };
+
+  // 设置图表配置项
+  barChart.setOption(barOption);
+  pieChart.setOption(pieOption);
+};
+
+
+// 定义ECharts的ref
+const routePoiBarChart = ref(null);
+const routePoiPieChart = ref(null);
+
 </script>
 
 <template>
@@ -402,8 +715,8 @@ const queryPopulationStatistics = async () => {
 
       <h4 class="layer-options-label">附加图层显示：</h4>
       <div class="layer-options">
-        显示人口栅格：<n-switch v-model:value="showPopulationGrid" />
-        显示POI要素：<n-switch v-model:value="showPOIFeatures" />
+        <span>显示人口栅格：<n-switch v-model:value="showPopulationGrid" /></span>
+        <span>显示POI热力图：<n-switch v-model:value="showPOIHeatMap" /></span>
       </div>
     </div>
   </div>
@@ -415,6 +728,9 @@ const queryPopulationStatistics = async () => {
       </n-icon>
     </n-button>
     <h3>数据统计</h3>
+
+    <div ref="routePoiBarChart" style="width: 100%; height: 40%; margin-top: 20px;"></div>
+    <div ref="routePoiPieChart" style="width: 100%; height: 50%; margin-top: 10px;"></div>
   </div>
 </template>
 
@@ -535,6 +851,12 @@ h4 {
   display: flex;
   justify-content: space-between;
   margin-bottom: 16px;
+}
+
+.layer-options{
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
 
 .layer-options-label{

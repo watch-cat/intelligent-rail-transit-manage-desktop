@@ -1,6 +1,8 @@
 <script setup>
 import Map from "@geoscene/core/Map";
 import MapView from "@geoscene/core/views/MapView";
+import WebMap from "@geoscene/core/WebMap";
+import config from "@geoscene/core/config"
 import { onMounted } from "vue";
 import * as echarts from "echarts";
 import DistrictRailStatistics from "@/data/dashboard/DistrictRailStatistics.json";
@@ -12,13 +14,21 @@ const map = new Map({
   basemap: "tianditu-vector", // 底图图层服务
 });
 
+const webMap = new WebMap({
+  portalItem: {
+    id: "4c61233783e24409998cc32565b3439a"
+  }
+});
+
 onMounted(() => {
+  config.portalUrl = 'https://116.196.70.192/geoscene'
+
   const view = new MapView({
-    map: map,
+    map: webMap,
     center: [113.36597563622988, 23.126151227182664], // 经度，纬度
-    zoom: 11,
+    zoom: 10,
     constraints: {
-      minZoom: 10,
+      minZoom: 9,
       maxZoom: 13,
     },
     container: "main-map",
