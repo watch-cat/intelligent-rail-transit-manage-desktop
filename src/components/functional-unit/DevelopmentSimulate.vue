@@ -1,27 +1,145 @@
 <script setup>
 import Map from "@geoscene/core/Map"
 import MapView from "@geoscene/core/views/MapView";
+import FeatureLayer from "@geoscene/core/layers/FeatureLayer";
+import Legend from "@geoscene/core/widgets/Legend";
+import Expand from "@geoscene/core/widgets/Expand";
+import Color from "@geoscene/core/Color";
+import UniqueValueRenderer from "@geoscene/core/renderers/UniqueValueRenderer";
+import TextSymbol from "@geoscene/core/symbols/TextSymbol";
+import LabelClass from "@geoscene/core/layers/support/LabelClass";
 import { onMounted, ref } from "vue";
 import { Document, Close, EllipsisHorizontal, Pencil } from "@vicons/ionicons5";
 import { NFloatButton, NIcon, NButton, NDropdown, NSelect, NList, NListItem, NTabs, NTabPane, NInput,  NDivider } from "naive-ui";
 
+const railLinesLayerURL = 'https://116.196.70.192/server/rest/services/Hosted/广佛一体化线路站点要素地图_WFL1/FeatureServer/1'
+const railStationsLayerURL = 'https://116.196.70.192/server/rest/services/Hosted/广佛一体化线路站点要素地图_WFL1/FeatureServer/0'
+
 const map = new Map({
-  basemap: "tianditu-vector", // 底图图层服务
+  basemap: "tianditu-vector",
 });
 
 onMounted(() => {
   let view;
   view = new MapView({
     map: map,
-    center: [117.199518, 39.125969], // 经度，纬度
-    zoom: 15,
+    center: [113.260181, 23.131425], // 经度，纬度
+    zoom: 14,
     constraints: {
       minZoom: 7,
       maxZoom: 18
     },
     container: "main-map"
   });
+
+  addLinesAndStationsToMap()
 })
+
+let railLinesLayer, railStationsLayer
+const addLinesAndStationsToMap = async () => {
+  // 生成一致颜色的函数，基于线路名称的哈希值
+  function generateColor(lineName) {
+    const hash = lineName.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    const r = (hash * 137) % 255;
+    const g = (hash * 97) % 255;
+    const b = (hash * 53) % 255;
+    return new Color([r, g, b]);
+  }
+
+  // 创建线要素图层
+  railLinesLayer = new FeatureLayer({
+    url: railLinesLayerURL
+  });
+
+  console.log(railLinesLayer)
+
+  // 等线要素图层加载完成后，查询唯一值并生成渲染器
+  await railLinesLayer.load();
+  const query = railLinesLayer.createQuery();
+  query.returnDistinctValues = true;
+  query.outFields = ["name"];
+
+  const results = await railLinesLayer.queryFeatures(query);
+  const uniqueValues = results.features.map(feature => feature.attributes.name);
+  console.log(results)
+
+  const uniqueValueInfos = uniqueValues.map(lineName => ({
+    value: lineName,
+    symbol: {
+      type: "simple-line",
+      color: generateColor(lineName),
+      width: 4
+    },
+    label: lineName
+  }));
+
+  railLinesLayer.renderer = new UniqueValueRenderer({
+    field: "name",
+    uniqueValueInfos: uniqueValueInfos
+  });
+
+  railLinesLayer.popupTemplate = {
+    title: "{name}"
+  };
+
+  railLinesLayer.labelingInfo = [
+    new LabelClass({
+      labelExpressionInfo: { expression: "$feature.name" },
+      symbol: new TextSymbol({
+        color: "#000000",
+        haloColor: "#FFFFFF",
+        haloSize: "2px",
+        font: { size: 10, weight: "bold" }
+      }),
+      labelPlacement: "above-center",
+      minScale: 200000
+    })
+  ];
+
+  map.add(railLinesLayer);
+
+  const pointSymbol = {
+    type: "simple-marker",
+    size: 10,
+    color: "#FFD700",
+    outline: {
+      color: "#000000",
+      width: 2
+    }
+  };
+
+  // 创建点要素图层
+  railStationsLayer = new FeatureLayer({
+    url: railStationsLayerURL,
+    renderer: {
+      type: "simple",
+      symbol: pointSymbol
+    },
+    popupTemplate: {
+      title: "{站点名称}",
+      content: "线路：{线路名称}"
+    }
+  });
+
+  railStationsLayer.labelingInfo = [
+    new LabelClass({
+      labelExpressionInfo: { expression: "$feature.站点名称" },
+      symbol: new TextSymbol({
+        color: "#000000",
+        haloColor: "#FFFFFF",
+        haloSize: "1px",
+        font: { size: 10, weight: "normal" }
+      }),
+      labelPlacement: "below-center",
+      minScale: 200000
+    })
+  ];
+
+  await railLinesLayer.when(() => {
+    map.add(railStationsLayer);
+  });
+}
+
 
 const showAnalysisWindow = ref(false);
 const showProjectWindow = ref(false);
@@ -305,7 +423,6 @@ const createProject = () => {
   flex: 1;
   display: flex;
   flex-direction: column;
-  //justify-content: space-between; /* 在内容之间保持空间 */
   padding: 0 10px;
 }
 

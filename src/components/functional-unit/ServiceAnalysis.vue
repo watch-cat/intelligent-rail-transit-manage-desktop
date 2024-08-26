@@ -4,13 +4,19 @@ import MapView from "@geoscene/core/views/MapView";
 import FeatureLayer from "@geoscene/core/layers/FeatureLayer";
 import Legend from "@geoscene/core/widgets/Legend";
 import Expand from "@geoscene/core/widgets/Expand";
+import Color from "@geoscene/core/Color";
+import UniqueValueRenderer from "@geoscene/core/renderers/UniqueValueRenderer";
+import TextSymbol from "@geoscene/core/symbols/TextSymbol";
+import LabelClass from "@geoscene/core/layers/support/LabelClass";
 import {nextTick, onMounted, ref, watch} from "vue";
 import { Close, Build, StatsChart } from "@vicons/ionicons5";
 import { NFloatButton, NIcon, NButton, NSelect, NList, NListItem, NCheckbox, NSwitch } from "naive-ui";
 import TileLayer from "@geoscene/core/layers/TileLayer";
-import bufferStations from "@/data/service-analysis/BufferStations.json";
+import bufferRailLines from "@/data/service-analysis/BufferRailLines.json";
 import * as echarts from 'echarts';
 
+const railLinesLayerURL = 'https://116.196.70.192/server/rest/services/Hosted/广佛一体化线路站点要素地图_WFL1/FeatureServer/1'
+const railStationsLayerURL = 'https://116.196.70.192/server/rest/services/Hosted/广佛一体化线路站点要素地图_WFL1/FeatureServer/0'
 // 缓冲区要素服务URL
 const buffer200LayerURL = 'https://116.196.70.192/server/rest/services/Hosted/广州佛山缓冲区综合地图v2_WFL1/FeatureServer/2'
 const buffer500LayerURL = 'https://116.196.70.192/server/rest/services/Hosted/广州佛山缓冲区综合地图v2_WFL1/FeatureServer/1'
@@ -57,6 +63,7 @@ onMounted(() => {
   //
   // map.add(railAndStationsLayer)
 
+  addLinesAndStationsToMap()
   loadLineOptions()
 
   populationGridLayer = new TileLayer({
@@ -71,13 +78,116 @@ onMounted(() => {
   });
   map.add(poiHeatTileLayer);
   poiHeatTileLayer.visible = false
-
-
 })
+
+let railLinesLayer, railStationsLayer
+const addLinesAndStationsToMap = async () => {
+  // 生成一致颜色的函数，基于线路名称的哈希值
+  function generateColor(lineName) {
+    const hash = lineName.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    const r = (hash * 137) % 255;
+    const g = (hash * 97) % 255;
+    const b = (hash * 53) % 255;
+    return new Color([r, g, b]);
+  }
+
+  // 创建线要素图层
+  railLinesLayer = new FeatureLayer({
+    url: railLinesLayerURL
+  });
+
+  console.log(railLinesLayer)
+
+  // 等线要素图层加载完成后，查询唯一值并生成渲染器
+  await railLinesLayer.load();
+  const query = railLinesLayer.createQuery();
+  query.returnDistinctValues = true;
+  query.outFields = ["name"];
+
+  const results = await railLinesLayer.queryFeatures(query);
+  const uniqueValues = results.features.map(feature => feature.attributes.name);
+  console.log(results)
+
+  const uniqueValueInfos = uniqueValues.map(lineName => ({
+    value: lineName,
+    symbol: {
+      type: "simple-line",
+      color: generateColor(lineName),
+      width: 4
+    },
+    label: lineName
+  }));
+
+  railLinesLayer.renderer = new UniqueValueRenderer({
+    field: "name",
+    uniqueValueInfos: uniqueValueInfos
+  });
+
+  railLinesLayer.popupTemplate = {
+    title: "{name}"
+  };
+
+  railLinesLayer.labelingInfo = [
+    new LabelClass({
+      labelExpressionInfo: { expression: "$feature.name" },
+      symbol: new TextSymbol({
+        color: "#000000",
+        haloColor: "#FFFFFF",
+        haloSize: "2px",
+        font: { size: 10, weight: "bold" }
+      }),
+      labelPlacement: "above-center",
+      minScale: 200000
+    })
+  ];
+
+  map.add(railLinesLayer);
+
+  const pointSymbol = {
+    type: "simple-marker",
+    size: 10,
+    color: "#FFD700",
+    outline: {
+      color: "#000000",
+      width: 2
+    }
+  };
+
+  // 创建点要素图层
+  railStationsLayer = new FeatureLayer({
+    url: railStationsLayerURL,
+    renderer: {
+      type: "simple",
+      symbol: pointSymbol
+    },
+    popupTemplate: {
+      title: "{站点名称}",
+      content: "线路：{线路名称}"
+    }
+  });
+
+  railStationsLayer.labelingInfo = [
+    new LabelClass({
+      labelExpressionInfo: { expression: "$feature.站点名称" },
+      symbol: new TextSymbol({
+        color: "#000000",
+        haloColor: "#FFFFFF",
+        haloSize: "1px",
+        font: { size: 10, weight: "normal" }
+      }),
+      labelPlacement: "below-center",
+      minScale: 200000
+    })
+  ];
+
+  await railLinesLayer.when(() => {
+    map.add(railStationsLayer);
+  });
+}
 
 const loadLineOptions = async () => {
   try {
-    const stations = bufferStations;
+    const stations = bufferRailLines;
     lineOptions.value = Object.keys(stations).map((key) => ({
       id: key, // 将key作为id
       name: stations[key], // 将value作为name
@@ -254,7 +364,6 @@ const executeAnalysis = async () => {
     ]
   };
 
-
   map.remove(serviceBufferFeatureLayer)
   serviceBufferFeatureLayer = new FeatureLayer({
     url: currentBufferLayerURL,
@@ -297,7 +406,7 @@ const executeAnalysis = async () => {
       }]
     };
   } else if (renderMode.value === "people-classify") {
-    const { min, max } = await queryPopulationStatistics();  // 获取最大值和最小值
+    const { min, max } = await queryPopulationStatistics();
 
     const interval = (max - min) / 4;  // 将范围划分为4个等级
     serviceBufferFeatureLayer.renderer = {
@@ -367,7 +476,7 @@ const executeAnalysis = async () => {
       ]
     };
   }else if (renderMode.value === "poi-gradual") {
-    const { min, max } = await queryPOIStatistics();  // 获取“poi总数”字段的最大值和最小值
+    const { min, max } = await queryPOIStatistics();
 
     serviceBufferFeatureLayer.renderer = {
       type: "simple",
@@ -389,7 +498,7 @@ const executeAnalysis = async () => {
       }]
     };
   }else if (renderMode.value === "poi-classify") {
-    const { min, max } = await queryPOIStatistics();  // 获取“poi总数”字段的最大值和最小值
+    const { min, max } = await queryPOIStatistics();
 
     const interval = (max - min) / 4;  // 将范围划分为4个等级
     serviceBufferFeatureLayer.renderer = {
@@ -540,10 +649,10 @@ const computeRoutePoiSummary = (features) => {
   const summary = {};
 
   features.forEach(feature => {
-    const routeName = feature.attributes[`广州${bufferRange.value}缓冲区_线路名称`]; // 修改为实际的线路名称字段
-    const stationName = feature.attributes[`广州${bufferRange.value}缓冲区_站点名称`]; // 修改为实际的站点名称字段
-    const population = feature.attributes[`广州${bufferRange.value}人口_sum`]; // 修改为实际的人口数量字段
-    const poiCount = feature.attributes['poi总数']; // 修改为实际的POI总数字段
+    const routeName = feature.attributes[`广州${bufferRange.value}缓冲区_线路名称`]; // 线路名称字段
+    const stationName = feature.attributes[`广州${bufferRange.value}缓冲区_站点名称`]; // 站点名称字段
+    const population = feature.attributes[`广州${bufferRange.value}人口_sum`]; // 人口数量字段
+    const poiCount = feature.attributes['poi总数']; // POI总数字段
 
     if (!summary[routeName]) {
       summary[routeName] = {
@@ -596,8 +705,7 @@ const initECharts = () => {
   const pieOption = {
     title: {
       text: '各线路覆盖POI总数分布',
-      left: 'center',
-      top: '10%'
+      left: 'center'
     },
     tooltip: {
       trigger: 'item'
@@ -611,7 +719,7 @@ const initECharts = () => {
       type: 'pie',
       radius: '50%',
       data: routes.map(route => ({
-        value: routePoiSummary.value[route].poiCount,
+        value: poiCounts,
         name: route
       })),
       emphasis: {

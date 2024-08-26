@@ -47,8 +47,8 @@ const closeModal = () => {
 
     <n-tabs v-model:value="selectedTab" class="main-tab" type="bar" size="large" animated @update:value="handleTabChange">
       <n-tab name="dashboard">全盘一张图</n-tab>
-<!--      <n-tab name="operation-monitor">运行监控</n-tab>-->
-      <n-tab name="rail-navi">轨道导航</n-tab>
+      <n-tab name="operation-monitor">运行事件</n-tab>
+<!--      <n-tab name="rail-navi">轨道导航</n-tab>-->
       <n-tab name="service-analysis">服务分析</n-tab>
       <n-tab name="accessibility-analysis">可达分析</n-tab>
       <n-tab name="development-simulate">轨道建设模拟</n-tab>
