@@ -1,29 +1,5 @@
-# intelligent-rail-transit-manage-desktop
+# 项目简介
 
-This template should help get you started developing with Vue 3 in Vite.
+轨道交通GIS展示与空间分析系统Web前端，使用Vue3、Naive UI、ArcGIS Maps SDK JS。   
 
-## Recommended IDE Setup
-
-[VSCode](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vitejs.dev/config/).
-
-## Project Setup
-
-```sh
-npm install
-```
-
-### Compile and Hot-Reload for Development
-
-```sh
-npm run dev
-```
-
-### Compile and Minify for Production
-
-```sh
-npm run build
-```
+实现地铁线路和站点要素叠加显示、覆盖人口和POI分析、可达性分析、新建地铁线路模拟等功能。
